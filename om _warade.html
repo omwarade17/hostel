@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProxiHostel - Find PG near your college</title>
+    <!-- Leaflet for map -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Simple beginner style - no fancy gradients, just basic */
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f2f2f2;
+        }
+        .header {
+            background-color: #1e3a5f;
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .logo span {
+            color: #ffc107;
+        }
+        .mode-buttons button {
+            padding: 8px 16px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .tenant-btn {
+            background-color: white;
+            color: #1e3a5f;
+        }
+        .host-btn {
+            background-color: #ffc107;
+            color: #1e3a5f;
+        }
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 20px;
+        }
+        .hero {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #1e3a5f;
+            margin-top: 0;
+        }
+        .search-box {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .search-box input, .search-box select, .search-box button {
+            padding: 10px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .search-box button {
+            background-color: #1e3a5f;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        .filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        .filter-group label {
+            background-color: #ddd;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        .map-area {
+            background-color: white;
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: 8px;
+        }
+        .insights {
+            background-color: #fff3cd;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .listings {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+        .card-content {
+            padding: 12px;
+        }
+        .card h3 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+        }
+        .price {
+            color: #1e3a5f;
+            font-weight: bold;
+            font-size: 18px;
+        }
+        .commute {
+            background-color: #f8f9fa;
+            padding: 8px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+        button.contact {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 8px;
+            width: 100%;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .host-panel {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+        .host-panel input, .host-panel select, .host-panel button {
+            padding: 8px;
+            margin: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        .host-panel button {
+            background-color: #1e3a5f;
+            color: white;
+            cursor: pointer;
+        }
+        .footer {
+            background-color: #1e3a5f;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: 30px;
+        }
+        .hidden {
+            display: none;
+        }
+        .step-section {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin: 30px 0;
+            gap: 15px;
+        }
+        .step {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            flex: 1;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .step .number {
+            background-color: #1e3a5f;
+            color: white;
+            width: 30px;
+            height: 30px;
+            display: inline-block;
+            border-radius: 50%;
+            line-height: 30px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        @media (max-width: 700px) {
+            .step-section { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">Proxi<span>Hostel</span></div>
+    <div class="mode-buttons">
+        <button id="tenantModeBtn" class="tenant-btn">👥 Tenant Mode</button>
+        <button id="hostModeBtn" class="host-btn">🏢 Host Mode</button>
+    </div>
+</div>
+
+<div class="container">
+    <!-- TENANT PANEL -->
+    <div id="tenantPanel">
+        <div class="hero">
+            <h1>Your Home, Exactly Where You Need It.</h1>
+            <p>Find verified PGs near DY Patil Akurdi, Talegaon, or any Pune location.</p>
+            <div class="search-box">
+                <label><strong>1. Type your college/office:</strong></label><br>
+                <input type="text" id="hubInput" placeholder="e.g., DY Patil Akurdi, Talegaon, Pune" style="width: 70%;">
+                <button id="searchHubBtn">Search Hub</button><br>
+                <label><strong>2. Max distance (km):</strong></label>
+                <input type="range" id="radiusSlider" min="0.5" max="6" step="0.1" value="2.5">
+                <span id="radiusValue">2.5 km</span><br>
+                <div class="filter-group">
+                    <label><input type="checkbox" id="filterWifi"> WiFi</label>
+                    <label><input type="checkbox" id="filterFood"> In-house food</label>
+                    <label><input type="checkbox" id="filterCurfew"> No curfew</label>
+                    <label><input type="checkbox" id="filterSingle"> Single occupancy</label>
+                </div>
+                <button id="applyFiltersBtn" style="background-color:#1e3a5f;">🔍 Find PG near me</button>
+            </div>
+        </div>
+
+        <div class="map-area">
+            <div id="map"></div>
+            <div class="insights" id="insightsBox">
+                <i class="fas fa-store"></i> Nearby: grocery, gym, cafe will appear here
+            </div>
+        </div>
+
+        <h2>📍 Verified PGs near your hub</h2>
+        <div id="resultCount" style="margin-bottom: 10px;">0 properties found</div>
+        <div id="listingsContainer" class="listings"></div>
+
+        <!-- Simple How it works -->
+        <div class="step-section">
+            <div class="step"><div class="number">1</div><strong>Type your hub</strong><br>College or office</div>
+            <div class="step"><div class="number">2</div><strong>Set radius</strong><br>Choose distance</div>
+            <div class="step"><div class="number">3</div><strong>Apply filters</strong><br>WiFi, food, etc</div>
+            <div class="step"><div class="number">4</div><strong>Contact owner</strong><br>Direct verified landlord</div>
+        </div>
+
+        <!-- Signup (simple) -->
+        <div style="background-color: white; padding: 15px; border-radius: 8px; margin-top: 20px;">
+            <h3>Get alerts for new PGs</h3>
+            <input type="email" id="signupEmail" placeholder="Your email" style="padding:8px; width:200px;">
+            <button id="signupBtn" style="background-color:#1e3a5f; color:white; padding:8px 15px; border:none; border-radius:5px;">Sign up</button>
+            <p id="signupMsg" style="font-size:12px; color:green;"></p>
+        </div>
+    </div>
+
+    <!-- HOST PANEL (hidden by default) -->
+    <div id="hostPanel" class="hidden host-panel">
+        <h2>Host Dashboard - Manage your PG</h2>
+        <div style="background-color:#f9f9f9; padding:15px; border-radius:8px; margin-bottom:20px;">
+            <h3>Landlord Verification</h3>
+            <form id="verifyForm">
+                <input type="text" id="ownerName" placeholder="Full name" required><br>
+                <input type="tel" id="ownerPhone" placeholder="Phone" required><br>
+                <input type="text" id="propAddr" placeholder="Property address" required><br>
+                <select id="ownerHubSelect">
+                    <option value="akurdi">DY Patil Akurdi</option>
+                    <option value="talegaon">Talegaon</option>
+                    <option value="pune">Pune City</option>
+                </select><br>
+                <button type="submit">Submit Verification</button>
+                <p id="verifyMsg"></p>
+            </form>
+        </div>
+        <div>
+            <h3>Your Listed Properties</h3>
+            <div id="hostPropertiesList"></div>
+            <button id="showAddPropBtn">+ Add New Property</button>
+            <div id="addPropForm" style="display:none; margin-top:15px;">
+                <input type="text" id="newName" placeholder="PG Name"><br>
+                <input type="number" id="newRent" placeholder="Rent per month"><br>
+                <select id="newHubSelect">
+                    <option value="akurdi">DY Patil Akurdi</option>
+                    <option value="talegaon">Talegaon</option>
+                    <option value="pune">Pune City</option>
+                </select><br>
+                <label><input type="checkbox" id="newWifi"> WiFi</label>
+                <label><input type="checkbox" id="newFood"> Food</label>
+                <label><input type="checkbox" id="newNoCurfew"> No curfew</label>
+                <label><input type="checkbox" id="newSingleOcc"> Single occupancy</label><br>
+                <button id="saveNewProp">Save Property</button>
+            </div>
+        </div>
+        <p style="font-size:12px; margin-top:20px;">✅ All listings manually verified by ProxiHostel team.</p>
+    </div>
+</div>
+
+<div class="footer">
+    ProxiHostel - Safe stays near your college. No more relocation anxiety.
+</div>
+
+<script>
+    // ---------- DATA (Pune region: DY Patil Akurdi, Talegaon) ----------
+    const locationData = {
+        "akurdi": { name: "DY Patil Akurdi", lat: 18.6445, lng: 73.7639, grocery: "More Megastore (0.3 km)", gym: "Fitness First", cafe: "Cafe Coffee Day" },
+        "talegaon": { name: "Talegaon Dabhade", lat: 18.7300, lng: 73.6800, grocery: "D Mart Talegaon", gym: "Talegaon Sports Club", cafe: "Brew & Bites" },
+        "pune": { name: "Pune City Center", lat: 18.5204, lng: 73.8567, grocery: "Star Bazaar", gym: "Cult Fit", cafe: "Third Wave Coffee" }
+    };
+
+    // PG properties (near Akurdi and Talegaon)
+    let properties = [
+        { id: 1, name: "Aranya PG (Akurdi)", hubId: "akurdi", lat: 18.6420, lng: 73.7625, price: 7500, wifi: true, food: true, curfew: false, single: true, img: "https://picsum.photos/id/106/300/200" },
+        { id: 2, name: "Sai Ram Hostel (Near DY Patil)", hubId: "akurdi", lat: 18.6460, lng: 73.7650, price: 6800, wifi: true, food: false, curfew: false, single: false, img: "https://picsum.photos/id/169/300/200" },
+        { id: 3, name: "Greenfield PG (Talegaon)", hubId: "talegaon", lat: 18.7320, lng: 73.6780, price: 6200, wifi: true, food: true, curfew: true, single: false, img: "https://picsum.photos/id/20/300/200" },
+        { id: 4, name: "Sunshine Men's Hostel (Talegaon)", hubId: "talegaon", lat: 18.7285, lng: 73.6820, price: 5900, wifi: true, food: true, curfew: false, single: true, img: "https://picsum.photos/id/29/300/200" },
+        { id: 5, name: "Vrundavan Girls PG (Akurdi)", hubId: "akurdi", lat: 18.6432, lng: 73.7608, price: 8200, wifi: true, food: true, curfew: false, single: true, img: "https://picsum.photos/id/15/300/200" },
+        { id: 6, name: "Elite Residency (Pune Station)", hubId: "pune", lat: 18.5250, lng: 73.8600, price: 11000, wifi: true, food: false, curfew: false, single: true, img: "https://picsum.photos/id/26/300/200" }
+    ];
+    let nextId = 7;
+
+    // Current selected hub
+    let currentHub = { lat: 18.6445, lng: 73.7639, name: "DY Patil Akurdi", amenities: locationData["akurdi"] };
+    let map = null;
+    let markersLayer = null;
+
+    // Helper: distance between two coordinates (km)
+    function getDistance(lat1, lng1, lat2, lng2) {
+        const R = 6371;
+        const dLat = (lat2 - lat1) * Math.PI / 180;
+        const dLng = (lng2 - lng1) * Math.PI / 180;
+        const a = Math.sin(dLat/2)**2 + Math.cos(lat1 * Math.PI/180) * Math.cos(lat2 * Math.PI/180) * Math.sin(dLng/2)**2;
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return R * c;
+    }
+
+    // Show commute times (walk, bike, transit)
+    function getCommuteTimes(distanceKm) {
+        let walk = Math.round((distanceKm / 5) * 60);
+        let bike = Math.round((distanceKm / 15) * 60);
+        let transit = Math.round((distanceKm / 20) * 60 + 3);
+        return { walk, bike, transit };
+    }
+
+    // Filter and render listings and map
+    function filterAndRender() {
+        let radius = parseFloat(document.getElementById("radiusSlider").value);
+        document.getElementById("radiusValue").innerText = radius + " km";
+        
+        let wifiFilter = document.getElementById("filterWifi").checked;
+        let foodFilter = document.getElementById("filterFood").checked;
+        let curfewFilter = document.getElementById("filterCurfew").checked; // true means we want no curfew
+        let singleFilter = document.getElementById("filterSingle").checked;
+        
+        let filtered = properties.map(prop => {
+            let dist = getDistance(prop.lat, prop.lng, currentHub.lat, currentHub.lng);
+            return { ...prop, distance: dist };
+        }).filter(prop => prop.distance <= radius);
+        
+        if (wifiFilter) filtered = filtered.filter(p => p.wifi);
+        if (foodFilter) filtered = filtered.filter(p => p.food);
+        if (curfewFilter) filtered = filtered.filter(p => !p.curfew); // no curfew
+        if (singleFilter) filtered = filtered.filter(p => p.single);
+        
+        document.getElementById("resultCount").innerHTML = filtered.length + " PG(s) found near " + currentHub.name;
+        renderListings(filtered);
+        updateMapMarkers(filtered);
+    }
+
+    function renderListings(list) {
+        const container = document.getElementById("listingsContainer");
+        if (list.length === 0) {
+            container.innerHTML = "<p style='text-align:center;'>No PG matches. Try increasing radius or changing filters.</p>";
+            return;
+        }
+        let html = "";
+        for (let prop of list) {
+            let times = getCommuteTimes(prop.distance);
+            html += `<div class="card">
+                <img src="${prop.img}" alt="PG image">
+                <div class="card-content">
+                    <h3>${prop.name}</h3>
+                    <div class="price">₹${prop.price}/month</div>
+                    <div class="commute">
+                        <span><i class="fas fa-walking"></i> ${times.walk} min</span>
+                        <span><i class="fas fa-bicycle"></i> ${times.bike} min</span>
+                        <span><i class="fas fa-bus"></i> ${times.transit} min</span>
+                    </div>
+                    <div style="font-size:13px; margin-bottom:8px;">
+                        ${prop.wifi ? "📶 WiFi " : ""} ${prop.food ? "🍽️ Food " : ""} ${!prop.curfew ? "🌙 No curfew " : "🔒 Curfew "} ${prop.single ? "🧑‍💻 Single occ" : ""}
+                    </div>
+                    <button class="contact" onclick="alert('Contact landlord: +91 98765 43210 (demo)')">📞 Contact Owner</button>
+                </div>
+            </div>`;
+        }
+        container.innerHTML = html;
+    }
+
+    function updateMapMarkers(list) {
+        if (markersLayer) map.removeLayer(markersLayer);
+        markersLayer = L.layerGroup().addTo(map);
+        // add property markers
+        for (let prop of list) {
+            let popup = `<b>${prop.name}</b><br>₹${prop.price}/month<br>${prop.distance.toFixed(2)} km from hub`;
+            let marker = L.marker([prop.lat, prop.lng]).bindPopup(popup);
+            markersLayer.addLayer(marker);
+        }
+        // add hub marker
+        let hubIcon = L.divIcon({ html: '<div style="background:#1e3a5f; color:white; padding:4px 8px; border-radius:20px; font-size:12px;"><i class="fas fa-university"></i> Hub</div>', iconSize: [50,30], className: '' });
+        L.marker([currentHub.lat, currentHub.lng], { icon: hubIcon }).bindPopup(`<b>${currentHub.name}</b><br>Your destination`).addTo(markersLayer);
+    }
+
+    function updateInsights() {
+        let am = currentHub.amenities;
+        document.getElementById("insightsBox").innerHTML = `<i class="fas fa-store"></i> <strong>Nearby:</strong> 🛒 ${am.grocery} | 🏋️ ${am.gym} | ☕ ${am.cafe}<br>🚌 Auto & bus stand within 500m.`;
+    }
+
+    function initMap() {
+        if (map) map.remove();
+        map = L.map('map').setView([currentHub.lat, currentHub.lng], 14);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
+        markersLayer = L.layerGroup().addTo(map);
+        filterAndRender();
+        updateInsights();
+    }
+
+    // Search hub from text input
+    function searchHub() {
+        let query = document.getElementById("hubInput").value.trim().toLowerCase();
+        if (query === "") query = "akurdi";
+        let matchedKey = null;
+        if (query.includes("akurdi") || query.includes("dy patil")) matchedKey = "akurdi";
+        else if (query.includes("talegaon")) matchedKey = "talegaon";
+        else if (query.includes("pune")) matchedKey = "pune";
+        else matchedKey = "akurdi"; // default
+        
+        let hubInfo = locationData[matchedKey];
+        currentHub = {
+            lat: hubInfo.lat,
+            lng: hubInfo.lng,
+            name: hubInfo.name,
+            amenities: hubInfo
+        };
+        initMap();
+    }
+
+    // ----- Host Panel Functions -----
+    function renderHostProperties() {
+        let container = document.getElementById("hostPropertiesList");
+        if (properties.length === 0) {
+            container.innerHTML = "<p>No properties yet. Add your first PG.</p>";
+            return;
+        }
+        let html = "<ul style='list-style:none; padding:0;'>";
+        for (let p of properties) {
+            html += `<li style="border-bottom:1px solid #ccc; padding:8px; display:flex; justify-content:space-between;">
+                        <strong>${p.name}</strong> - ₹${p.price}
+                        <button class="deleteProp" data-id="${p.id}" style="background:#dc3545; color:white; border:none; padding:4px 8px; border-radius:4px;">Delete</button>
+                    </li>`;
+        }
+        html += "</ul>";
+        container.innerHTML = html;
+        // attach delete events
+        document.querySelectorAll(".deleteProp").forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                let id = parseInt(btn.getAttribute("data-id"));
+                properties = properties.filter(p => p.id !== id);
+                renderHostProperties();
+                if (document.getElementById("tenantPanel").classList.contains("hidden") === false) {
+                    filterAndRender();
+                }
+            });
+        });
+    }
+
+    // Save new property from host
+    function addNewProperty() {
+        let name = document.getElementById("newName").value.trim();
+        let price = parseInt(document.getElementById("newRent").value);
+        let hubKey = document.getElementById("newHubSelect").value;
+        if (!name || isNaN(price)) {
+            alert("Please fill PG name and rent.");
+            return;
+        }
+        let hubLoc = locationData[hubKey];
+        let newLat = hubLoc.lat + (Math.random() * 0.02 - 0.01);
+        let newLng = hubLoc.lng + (Math.random() * 0.02 - 0.01);
+        let newProp = {
+            id: nextId++,
+            name: name,
+            hubId: hubKey,
+            lat: newLat,
+            lng: newLng,
+            price: price,
+            wifi: document.getElementById("newWifi").checked,
+            food: document.getElementById("newFood").checked,
+            curfew: !document.getElementById("newNoCurfew").checked,  // if no curfew checkbox checked => curfew false
+            single: document.getElementById("newSingleOcc").checked,
+            img: "https://picsum.photos/id/155/300/200"
+        };
+        properties.push(newProp);
+        renderHostProperties();
+        document.getElementById("addPropForm").style.display = "none";
+        if (!document.getElementById("tenantPanel").classList.contains("hidden")) {
+            filterAndRender();
+        }
+        alert("Property added! It will appear after filtering.");
+    }
+
+    // ---- Event Listeners ----
+    document.getElementById("searchHubBtn").addEventListener("click", searchHub);
+    document.getElementById("applyFiltersBtn").addEventListener("click", filterAndRender);
+    document.getElementById("radiusSlider").addEventListener("input", function() {
+        document.getElementById("radiusValue").innerText = this.value + " km";
+        filterAndRender();
+    });
+    
+    // Mode switching
+    const tenantPanelDiv = document.getElementById("tenantPanel");
+    const hostPanelDiv = document.getElementById("hostPanel");
+    const tenantBtn = document.getElementById("tenantModeBtn");
+    const hostBtn = document.getElementById("hostModeBtn");
+    
+    tenantBtn.addEventListener("click", () => {
+        tenantPanelDiv.classList.remove("hidden");
+        hostPanelDiv.classList.add("hidden");
+        tenantBtn.style.backgroundColor = "white";
+        tenantBtn.style.color = "#1e3a5f";
+        hostBtn.style.backgroundColor = "#ffc107";
+        hostBtn.style.color = "#1e3a5f";
+        setTimeout(() => { if(map) map.invalidateSize(); }, 100);
+    });
+    hostBtn.addEventListener("click", () => {
+        tenantPanelDiv.classList.add("hidden");
+        hostPanelDiv.classList.remove("hidden");
+        hostBtn.style.backgroundColor = "white";
+        hostBtn.style.color = "#1e3a5f";
+        tenantBtn.style.backgroundColor = "#ffc107";
+        tenantBtn.style.color = "#1e3a5f";
+        renderHostProperties();
+    });
+    
+    // Host form submit
+    document.getElementById("verifyForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        document.getElementById("verifyMsg").innerHTML = "✅ Verification request sent! We'll contact you soon.";
+        document.getElementById("verifyForm").reset();
+    });
+    document.getElementById("showAddPropBtn").addEventListener("click", () => {
+        let formDiv = document.getElementById("addPropForm");
+        formDiv.style.display = formDiv.style.display === "none" ? "block" : "none";
+    });
+    document.getElementById("saveNewProp").addEventListener("click", addNewProperty);
+    
+    // Signup alert
+    document.getElementById("signupBtn").addEventListener("click", () => {
+        let email = document.getElementById("signupEmail").value;
+        if (email.includes("@")) {
+            document.getElementById("signupMsg").innerHTML = "Thanks! You'll get updates about new PGs near your hub.";
+        } else {
+            document.getElementById("signupMsg").innerHTML = "Please enter a valid email.";
+        }
+    });
+    
+    // Start with default hub (DY Patil Akurdi)
+    searchHub();
+    renderHostProperties();
+</script>
+</body>
+</html>
